@@ -1,0 +1,6 @@
+* text=auto
+# These run inside Linux and break with Windows line endings
+*.sh text eol=lf
+*.py text eol=lf
+docker/* text eol=lf
+*.bat text eol=crlf

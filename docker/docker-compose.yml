@@ -1,0 +1,37 @@
+services:
+  render-worker:
+    container_name: render-worker
+    build: .
+    cap_drop:
+      - ALL
+    cap_add:
+      - SETUID
+      - SETGID
+      - CHOWN
+      - DAC_OVERRIDE
+      - FOWNER
+      - KILL  # lets "suspend" stop an agent's running jobs
+      - SYS_CHROOT
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - "0.0.0.0:2222:2222"
+    volumes:
+      - ${RIG_SHARED:?run scripts/Start-RenderNode.ps1}:/render:rw
+      - ${RIG_ROOT:?run scripts/Start-RenderNode.ps1}/install-queue:/var/spool/install-requests:rw
+      - ${RIG_ROOT:?run scripts/Start-RenderNode.ps1}/power:/run/rig-power:ro
+      - /etc/render-node:/etc/render-node:ro
+      - render_skills:/opt/skills
+      - render_hostkeys:/etc/ssh/host-keys
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+volumes:
+  render_hostkeys:
+  render_skills:
